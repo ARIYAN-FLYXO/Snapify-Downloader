@@ -97,7 +97,7 @@
             
             <div>
                 <select id="videoQuality" class="w-full p-4 rounded-2xl ios-select text-purple-200 text-sm cursor-pointer">
-                    <option value="4k" class="bg-gray-900 text-white">4K Ultra HD (2160p)</option>
+                    <option value="2160" class="bg-gray-900 text-white">4K Ultra HD (2160p)</option>
                     <option value="1440" class="bg-gray-900 text-white">2K Quad HD (1440p)</option>
                     <option value="1080" class="bg-gray-900 text-white">Full HD (1080p)</option>
                     <option value="720" class="bg-gray-900 text-white">HD (720p)</option>
@@ -111,7 +111,6 @@
             </button>
         </div>
 
-        <!-- In-App Media & Download Gateway -->
         <div id="resultArea" class="mt-6 hidden"></div>
     </div>
 
@@ -127,12 +126,6 @@
     </footer>
 
     <script>
-        function extractYouTubeID(url) {
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-            const match = url.match(regExp);
-            return (match && match[2].length === 11) ? match[2] : null;
-        }
-
         function processDownload() {
             const link = document.getElementById('videoLink').value.trim();
             const quality = document.getElementById('videoQuality').value;
@@ -144,44 +137,19 @@
             }
 
             resultArea.classList.remove('hidden');
-            const ytId = extractYouTubeID(link);
-            const formatParam = quality === 'mp3' ? 'mp3' : (quality === '4k' ? '2160' : quality);
+            
+            // Smart Direct Gateway generation without iframe blocking
+            const targetDownloadUrl = `https://p.oceansaver.in/open/?url=${encodeURIComponent(link)}`;
 
-            if (ytId) {
-                const thumbUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-                const embedWidgetUrl = `https://loader.to/api/button/?url=${encodeURIComponent(link)}&f=${formatParam}&color=7c3aed`;
-
-                resultArea.innerHTML = `
-                    <div class="p-4 ios-glass rounded-2xl border border-purple-500/30 space-y-4">
-                        <div class="flex items-center space-x-3">
-                            <img src="${thumbUrl}" alt="Thumbnail" class="w-20 h-14 object-cover rounded-xl border border-purple-400/30">
-                            <div class="text-left flex-1">
-                                <span class="px-2 py-0.5 text-[10px] font-semibold bg-purple-600/40 text-purple-200 rounded-md uppercase">YouTube Stream</span>
-                                <p class="text-white text-xs font-medium mt-1">Selected Quality: <span class="text-purple-300 font-bold">${quality.toUpperCase()}</span></p>
-                            </div>
-                        </div>
-                        
-                        <!-- In-Page Direct Download Button Frame (No External Redirect) -->
-                        <div class="w-full overflow-hidden rounded-xl bg-purple-950/50 border border-purple-500/20">
-                            <iframe src="${embedWidgetUrl}" style="width:100%; height:60px; border:none; overflow:hidden;" scrolling="no"></iframe>
-                        </div>
-                    </div>
-                `;
-            } else {
-                // For TikTok, Instagram, Facebook & Other Links (In-Page Proxy Frame)
-                const generalWidgetUrl = `https://loader.to/api/button/?url=${encodeURIComponent(link)}&f=${formatParam}&color=7c3aed`;
-                resultArea.innerHTML = `
-                    <div class="p-4 ios-glass rounded-2xl border border-purple-500/30 space-y-3 text-left">
-                        <div class="flex justify-between items-center">
-                            <span class="text-white text-xs font-semibold">Media Stream Ready (${quality.toUpperCase()})</span>
-                            <span class="text-green-400 text-xs font-medium">In-App Gateway</span>
-                        </div>
-                        <div class="w-full overflow-hidden rounded-xl bg-purple-950/50 border border-purple-500/20">
-                            <iframe src="${generalWidgetUrl}" style="width:100%; height:60px; border:none; overflow:hidden;" scrolling="no"></iframe>
-                        </div>
-                    </div>
-                `;
-            }
+            resultArea.innerHTML = `
+                <div class="p-5 ios-glass rounded-2xl border border-purple-500/30 space-y-3 text-center">
+                    <span class="px-2.5 py-1 text-[10px] font-semibold bg-purple-600/40 text-purple-200 rounded-full uppercase tracking-wider">Stream Package Generated</span>
+                    <p class="text-white text-xs font-medium">Quality Selected: <span class="text-purple-300 font-bold">${quality === 'mp3' ? 'MP3 320kbps' : quality + 'p HD'}</span></p>
+                    <a href="${targetDownloadUrl}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3.5 rounded-xl ios-liquid-btn text-white text-xs font-semibold tracking-wide transition shadow-lg">
+                        Click Here to Download Now
+                    </a>
+                </div>
+            `;
         }
     </script>
 

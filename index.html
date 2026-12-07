@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snapify — 4K Media Downloader</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0728 0%, #1a0b3c 50%, #090216 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .ios-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .ios-liquid-btn {
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ios-liquid-btn:hover {
+            background: linear-gradient(135deg, #b86af9 0%, #8b5cf6 100%);
+            box-shadow: 0 15px 30px rgba(139, 92, 246, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .ios-input, .ios-select {
+            background: rgba(15, 7, 40, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .ios-input:focus, .ios-select:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+            outline: none;
+        }
+
+        .glow-orb-1 {
+            position: absolute;
+            top: 10%;
+            left: 20%;
+            width: 350px;
+            height: 350px;
+            background: rgba(168, 85, 247, 0.2);
+            filter: blur(100px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+
+        .glow-orb-2 {
+            position: absolute;
+            bottom: 10%;
+            right: 20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(124, 58, 237, 0.15);
+            filter: blur(120px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 10s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(30px) scale(1.05); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6 relative">
+
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <div class="max-w-xl w-full ios-glass p-8 rounded-3xl relative z-10">
+        
+        <div class="text-center mb-8">
+            <span class="px-3 py-1 text-xs font-semibold uppercase tracking-widest text-purple-300 bg-purple-900/40 border border-purple-500/30 rounded-full inline-block mb-3">4K Ultra HD Fluid Edition</span>
+            <h1 class="text-3xl font-bold tracking-tight text-white mb-2">Snapify Downloader</h1>
+            <p class="text-purple-200/70 text-sm">Download videos up to 4K resolution instantly with liquid smoothness.</p>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <input type="text" id="videoLink" placeholder="Paste YouTube, Facebook, or TikTok link..." class="w-full p-4 pl-5 rounded-2xl ios-input text-white placeholder-purple-300/40 text-sm">
+            </div>
+            
+            <!-- Quality Selector -->
+            <div>
+                <select id="videoQuality" class="w-full p-4 rounded-2xl ios-select text-purple-200 text-sm cursor-pointer">
+                    <option value="4k" class="bg-gray-900 text-white">4K Ultra HD (2160p)</option>
+                    <option value="2k" class="bg-gray-900 text-white">2K Quad HD (1440p)</option>
+                    <option value="1080p" class="bg-gray-900 text-white">Full HD (1080p)</option>
+                    <option value="720p" class="bg-gray-900 text-white">HD (720p)</option>
+                    <option value="mp3" class="bg-gray-900 text-white">Audio Only (MP3 320kbps)</option>
+                </select>
+            </div>
+
+            <button onclick="processDownload()" class="w-full ios-liquid-btn text-white font-medium py-4 rounded-2xl text-sm tracking-wide transition duration-300 flex items-center justify-center space-x-2">
+                <span>Fetch & Download</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            </button>
+        </div>
+
+        <div id="resultArea" class="mt-6 hidden">
+            <div class="p-5 ios-glass rounded-2xl text-center border border-purple-500/20 space-y-3">
+                <p id="statusText" class="text-purple-300 text-sm font-medium animate-pulse">Processing 4K stream through fluid channels...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-8 text-purple-300/40 text-xs tracking-wider relative z-10">
+        Designed with iOS Liquid Aesthetics &bull; 4K Support Ready
+    </footer>
+
+    <script>
+        function processDownload() {
+            const link = document.getElementById('videoLink').value;
+            const quality = document.getElementById('videoQuality').value;
+            const resultArea = document.getElementById('resultArea');
+            const statusText = document.getElementById('statusText');
+            
+            if(!link) {
+                alert("Please paste a valid video link first!");
+                return;
+            }
+
+            resultArea.classList.remove('hidden');
+            statusText.innerText = `Preparing ${quality.toUpperCase()} stream... Please wait.`;
+
+            setTimeout(() => {
+                resultArea.innerHTML = `
+                    <div class="p-4 ios-glass rounded-2xl text-left border border-purple-500/30 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-white text-xs font-semibold">Ready for Download (${quality.toUpperCase()})</span>
+                            <span class="text-purple-400 text-xs">High Speed</span>
+                        </div>
+                        <a href="#" class="block w-full text-center py-3 rounded-xl ios-liquid-btn text-white text-xs font-medium tracking-wide transition">Download File Now</a>
+                    </div>
+                `;
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
